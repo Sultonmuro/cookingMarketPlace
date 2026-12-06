@@ -1,4 +1,4 @@
-package uzb.aziz.entity;
+package uzb.aziz.entity.interfaces;
 
 public interface HotDogMenuDisplay {
     String getDescription();
