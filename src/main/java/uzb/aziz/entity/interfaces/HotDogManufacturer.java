@@ -1,5 +1,5 @@
 package uzb.aziz.entity.interfaces;
 
 public interface HotDogManufacturer {
-     void createHotDog();
+     HotDogMenuDisplay createHotDog(String choice);
 }
