@@ -21,7 +21,6 @@ public abstract class Sausage {
         this.spiceLevel = spiceLevel;
         this.isHalal = isHalal;
     }
-    public Sausage(){}
 
 
     public String getName() {
@@ -46,6 +45,11 @@ public abstract class Sausage {
 
     public void setBasePrice(double basePrice) {
         this.basePrice = basePrice;
+    }
+
+    /** Price the customer pays for this sausage; subclasses may add surcharges. */
+    public double getPrice() {
+        return basePrice;
     }
 
     public double getWeightGrams() {

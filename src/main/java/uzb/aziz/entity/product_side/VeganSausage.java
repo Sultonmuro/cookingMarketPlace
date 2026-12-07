@@ -16,12 +16,6 @@ public class VeganSausage extends Sausage{
         this.proteinSource = proteinSource;
     }
 
-    public VeganSausage(boolean isVeganCertified, double proteinPercent, ProteinSource proteinSource) {
-        this.isVeganCertified = isVeganCertified;
-        this.proteinPercent = proteinPercent;
-        this.proteinSource = proteinSource;
-    }
-
     @Override
     public int getCookingTimeMins() {
         return 3;
