@@ -26,8 +26,8 @@ public class VegetableTopping extends ToppingDecorator{
     }
 
     public String getDescription(){
-        String var10000 = this.wrapped.getDescription();
-        return var10000 + " + " + this.vegetableType.name().toLowerCase() + " x" + this.portions;
+        String describe = this.wrapped.getDescription();
+        return describe + " + " + this.vegetableType.name().toLowerCase() + " x" + this.portions;
     }
 
     public double getPrice(){
