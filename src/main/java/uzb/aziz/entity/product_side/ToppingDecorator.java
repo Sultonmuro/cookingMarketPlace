@@ -5,9 +5,9 @@ import uzb.aziz.entity.interfaces.HotDogManufacturer;
 import uzb.aziz.entity.interfaces.HotDogMenuDisplay;
 
 public abstract class ToppingDecorator implements HotDogManufacturer {
-    private HotDogMenuDisplay wrapped;
-    private String name;
-    private ToppingCategory category;
+    protected HotDogMenuDisplay wrapped;
+    protected String name;
+    protected ToppingCategory category;
 
     //constructor
     public ToppingDecorator(HotDogMenuDisplay wrapped, String name, ToppingCategory category) {
