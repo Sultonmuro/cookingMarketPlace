@@ -203,7 +203,16 @@ public class ConsoleUI {
     }
 
     private void changeQuantity() {
-        System.out.println("Changing the quantity will be available soon.");
+        Order order = this.client.getCurrentOrder();
+        if (order.isEmpty()) {
+            System.out.println("Your order is empty. Please add a hot dog first.\"");
+        } else {
+            this.viewOrder();
+            int index = this.readInt("Item number: ", 1, order.getItemList().size()) - 1;
+            int qty = this.readInt("New quantity: ", 1, 10);
+            ((OrderItem)order.getItemList().get(index)).setQuantity(qty);
+            System.out.println("Quantity updated.");
+        }
     }
 
     private void removeItem() {
