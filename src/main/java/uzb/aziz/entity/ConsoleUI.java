@@ -2,12 +2,31 @@ package uzb.aziz.entity;
 
 import uzb.aziz.entity.clientside.Client;
 import uzb.aziz.entity.clientside.Order;
+import uzb.aziz.entity.clientside.OrderItem;
+import uzb.aziz.entity.enums.ToppingCategory;
+import uzb.aziz.entity.enums.VegetableType;
+import uzb.aziz.entity.interfaces.HotDogMenuDisplay;
+import uzb.aziz.entity.product_side.CheeseTopping;
+import uzb.aziz.entity.product_side.HotDog;
 import uzb.aziz.entity.product_side.HotDogFactory;
+import uzb.aziz.entity.product_side.JalapenoTopping;
+import uzb.aziz.entity.product_side.SauceTopping;
+import uzb.aziz.entity.product_side.ToppingDecorator;
+import uzb.aziz.entity.product_side.VegetableTopping;
 
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 public class ConsoleUI {
+    /** Keys understood by HotDogFactory, in menu order. */
+    private static final String[] HOT_DOG_KEYS = {"classic", "chicken", "vegan"};
+    private static final String[] HOT_DOG_LABELS = {"Classic hot dog", "Chicken hot dog", "Vegan hot dog"};
+    private static final String[] SAUCES = {"ketchup", "mustard", "BBQ"};
+    private static final int MAX_QUANTITY = 10;
+
     private final HotDogFactory factory;
     private final Client client;
     private final Scanner scanner;
@@ -77,12 +96,110 @@ public class ConsoleUI {
 
     // ---- menu actions (filled in during the next steps) ----
 
+    /** Option 1: choose a hot dog, add toppings, choose a quantity and add it to the order. */
     private void addHotDog() {
-        System.out.println("Adding hot dogs will be available soon.");
+        // 1. Show the three hot dogs (each one is built by the factory, so prices are always current).
+        System.out.println();
+        System.out.println("===== Our hot dogs =====");
+        for (int i = 0; i < HOT_DOG_KEYS.length; i++) {
+            HotDogMenuDisplay sample = factory.createHotDog(HOT_DOG_KEYS[i]);
+            System.out.printf(Locale.US, "%d. %-16s $%.2f%n", i + 1, HOT_DOG_LABELS[i], sample.getPrice());
+        }
+        System.out.println("0. Back to the main menu");
+        int choice = readInt("Which hot dog would you like? ", 0, HOT_DOG_KEYS.length);
+        if (choice == 0) {
+            return;
+        }
+
+        // 2. Create it with the factory (creational pattern).
+        HotDogMenuDisplay hotDog = factory.createHotDog(HOT_DOG_KEYS[choice - 1]);
+        notifyUser("You chose", hotDog);
+
+        // 3. Wrap it in toppings (decorator pattern).
+        hotDog = addToppings(hotDog);
+
+        // 4. Quantity.
+        int quantity = readInt("How many would you like (1-" + MAX_QUANTITY + ")? ", 1, MAX_QUANTITY);
+
+        // 5. Confirm and add to the order.
+        System.out.printf(Locale.US, "%nYou are adding %d x %s%nSubtotal: $%.2f%n",
+                quantity, hotDog.getDescription(), hotDog.getPrice() * quantity);
+        if (!readYesNo("Add this to your order? (y/n): ")) {
+            System.out.println("No problem, the hot dog was not added.");
+            return;
+        }
+        Order order = ensureActiveOrder();
+        order.addItem(new OrderItem(hotDog, quantity));
+        System.out.printf(Locale.US, "Added to your order. Your order now has %d item(s), total: $%.2f%n",
+                order.getItemList().size(), order.getTotal());
+    }
+
+    /** Lets the user add toppings one by one until they choose "Done". Returns the decorated hot dog. */
+    private HotDogMenuDisplay addToppings(HotDogMenuDisplay hotDog) {
+        HotDog base = (HotDog) hotDog;   // the plain hot dog decides which toppings it accepts
+        Map<ToppingCategory, Integer> used = new EnumMap<>(ToppingCategory.class);
+
+        while (true) {
+            System.out.println();
+            System.out.println("===== Toppings =====");
+            System.out.println("1. Cheddar cheese      +$0.60");
+            System.out.println("2. Vegetable           +$0.40");
+            System.out.println("3. Pickled jalapeno    +$0.55");
+            System.out.println("4. Sauce (15 ml)       +$0.30");
+            System.out.println("0. Done with toppings");
+            int choice = readInt("Choose a topping: ", 0, 4);
+            if (choice == 0) {
+                return hotDog;
+            }
+
+            ToppingDecorator topping = switch (choice) {
+                case 1 -> new CheeseTopping(hotDog, "cheese", ToppingCategory.CHEESE, 1, "cheddar");
+                case 2 -> new VegetableTopping(hotDog, "vegetable", ToppingCategory.VEGETABLE,
+                        chooseVegetable(), 1, 0.40);
+                case 3 -> new JalapenoTopping(hotDog, "jalapeno", ToppingCategory.VEGETABLE,
+                        VegetableType.PICKLE, 1, 0.30, true, 5, 2);
+                default -> new SauceTopping(hotDog, "sauce", ToppingCategory.SAUCE,
+                        chooseSauce(), 15, 0);
+            };
+
+            ToppingCategory category = topping.getCategory();
+            int count = used.getOrDefault(category, 0);
+            if (count >= category.getMaxPerOrder()) {
+                System.out.printf("Sorry, you can add at most %d %s topping(s) to one hot dog.%n",
+                        category.getMaxPerOrder(), category.name().toLowerCase());
+            } else if (!base.acceptsTopping(topping)) {
+                System.out.println("Sorry, this topping is not available for this hot dog.");
+            } else {
+                hotDog = topping;
+                used.put(category, count + 1);
+                notifyUser("Topping added", hotDog);
+            }
+        }
+    }
+
+    private VegetableType chooseVegetable() {
+        VegetableType[] types = VegetableType.values();
+        for (int i = 0; i < types.length; i++) {
+            System.out.printf("  %d. %s%n", i + 1, types[i].name().toLowerCase());
+        }
+        return types[readInt("Choose a vegetable: ", 1, types.length) - 1];
+    }
+
+    private String chooseSauce() {
+        for (int i = 0; i < SAUCES.length; i++) {
+            System.out.printf("  %d. %s%n", i + 1, SAUCES[i]);
+        }
+        return SAUCES[readInt("Choose a sauce: ", 1, SAUCES.length) - 1];
+    }
+
+    /** Notification shown after every change to the hot dog. */
+    private void notifyUser(String title, HotDogMenuDisplay hotDog) {
+        System.out.printf(Locale.US, "%s: %s%nCurrent price: $%.2f%n", title, hotDog.getDescription(), hotDog.getPrice());
     }
 
     private void viewOrder() {
-        System.out.println("Viewing the order will be available soon.");
+        System.out.println("\n--- Your order ---");
+        this.client.getCurrentOrder().read();
     }
 
     private void changeQuantity() {
@@ -117,6 +234,21 @@ public class ConsoleUI {
                 // fall through to the message below
             }
             System.out.printf("Please enter a number from %d to %d.%n", min, max);
+        }
+    }
+
+    /** Reads y/yes or n/no (any case); asks again on anything else. */
+    private boolean readYesNo(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String line = scanner.nextLine().trim().toLowerCase();
+            if (line.equals("y") || line.equals("yes")) {
+                return true;
+            }
+            if (line.equals("n") || line.equals("no")) {
+                return false;
+            }
+            System.out.println("Please type y for yes or n for no.");
         }
     }
 }
