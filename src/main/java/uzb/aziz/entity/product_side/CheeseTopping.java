@@ -15,8 +15,8 @@ public class CheeseTopping extends ToppingDecorator{
     }
 
     public String getDescription(){
-        String var10000 = this.wrapped.getDescription();
-        return var10000 + " + " + this.cheeseType + " cheese x" + this.layerNo;
+        String description = this.wrapped.getDescription();
+        return description + " + " + this.cheeseType + " cheese x" + this.layerNo;
 
     }
 

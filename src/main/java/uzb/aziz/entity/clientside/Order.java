@@ -9,7 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-public class Order implements OrderProcess, PaymentMethod {
+public class Order implements OrderProcess {
     private List<OrderItem> itemList = new ArrayList<>();
     private double amount;
     private OrderStatus status = OrderStatus.PENDING;
@@ -61,9 +61,9 @@ public class Order implements OrderProcess, PaymentMethod {
 
     //Pays the total. Success - Accepted. Failure - false, reason in getPaymentMessage()
     public boolean checkOut() {
-        if (itemList.isEmpty() || paymentMethod == null || status != OrderStatus.PENDING) return false;
+        if (itemList.isEmpty()  || paymentMethod == null || status != OrderStatus.PENDING) return false;
         try {
-            paymentMessage = pay(getTotal());
+            paymentMessage = paymentMethod.pay(getTotal());
             status = OrderStatus.ACCEPTED;
             return true;
         } catch (IllegalArgumentException e) {
@@ -72,10 +72,7 @@ public class Order implements OrderProcess, PaymentMethod {
         }
     }
 
-    @Override
-    public String pay(double amount) {
-        return paymentMethod.pay(amount);
-    }
+
 
     //  OrderProcess
     @Override

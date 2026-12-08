@@ -1,6 +1,7 @@
 package uzb.aziz.entity.product_side;
 
 import uzb.aziz.entity.enums.BunType;
+import uzb.aziz.entity.enums.ToppingCategory;
 
 public class VeggieHotDog extends HotDog {
     private boolean veganOnly = true;
@@ -14,6 +15,6 @@ public class VeggieHotDog extends HotDog {
     // TODO (decorator step): accept only vegan toppings when veganOnly is true.
     @Override
     public boolean acceptsTopping(ToppingDecorator topping) {
-        return false;
+        return !veganOnly || topping.getCategory() != ToppingCategory.CHEESE;
     }
 }
