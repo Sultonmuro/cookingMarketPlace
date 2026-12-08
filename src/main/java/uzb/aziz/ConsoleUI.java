@@ -1,4 +1,4 @@
-package uzb.aziz.entity;
+package uzb.aziz;
 
 import uzb.aziz.entity.clientside.Client;
 import uzb.aziz.entity.clientside.Order;
@@ -333,7 +333,7 @@ public class ConsoleUI {
         }
     }
 
-    // ---- input helpers ----
+    // input helpers
 
     /** Reads a whole number between min and max; asks again on letters, blanks or out-of-range values. */
     private int readInt(String prompt, int min, int max) {
@@ -351,6 +351,10 @@ public class ConsoleUI {
             System.out.printf("Please enter a number from %d to %d.%n", min, max);
         }
     }
+
+
+
+
 
     /** Reads y/yes or n/no (any case); asks again on anything else. */
     private boolean readYesNo(String prompt) {
