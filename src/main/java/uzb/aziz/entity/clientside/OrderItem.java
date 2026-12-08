@@ -28,22 +28,4 @@ public class OrderItem {
     public void setItem(HotDogMenuDisplay item) {
         this.item = item;
     }
-
-    public double getSubtotal(){
-        return this.item.getPrice()*(double)this.quantity;
-    }
-
-    public double getPrice(){
-        return this.item.getPrice();
-    }
-
-    public String getDescription(){
-        int var10000 = this.quantity;
-        return var10000 + " x " + this.item.getDescription();
-    }
-
-    public String toString(){
-        int var10000 = this.quantity;
-        return "OrderItem{quantity=" + var10000 + ", item=" + this.item.getDescription() + "}";
-    }
 }

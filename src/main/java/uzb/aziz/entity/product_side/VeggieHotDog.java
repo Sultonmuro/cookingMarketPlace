@@ -6,11 +6,9 @@ public class VeggieHotDog extends HotDog {
     private boolean veganOnly = true;
 
 
-    public VeggieHotDog(String name, double basePrice, Sausage sausage, BunType bun) {
+    public VeggieHotDog(String name, double basePrice, Sausage sausage, BunType bun,boolean veganOnly) {
         super(name, basePrice, sausage, bun);
-        if (!sausage.isVegan()) {
-            throw new IllegalArgumentException("A veggie hot dog needs a vegan sausage.");
-        }
+        this.veganOnly = veganOnly;
     }
 
     // TODO (decorator step): accept only vegan toppings when veganOnly is true.

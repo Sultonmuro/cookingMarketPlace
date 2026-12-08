@@ -8,8 +8,9 @@ import java.util.Objects;
 public class ChickenHotDog extends HotDog {
     private CookingMethod cookingMethod = CookingMethod.GRILLED;
 
-    public ChickenHotDog(String name, double basePrice, Sausage sausage, BunType bun) {
+    public ChickenHotDog(String name, double basePrice, Sausage sausage, BunType bun,CookingMethod cookingMethod) {
         super(name, basePrice, sausage, bun);
+        this.cookingMethod = cookingMethod;
     }
 
     public CookingMethod getCookingMethod() {
