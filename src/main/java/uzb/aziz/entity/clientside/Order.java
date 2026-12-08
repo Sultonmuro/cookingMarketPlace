@@ -9,7 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-public class Order implements OrderProcess,PaymentMethod {
+public class Order implements OrderProcess, PaymentMethod {
     private List<OrderItem> itemList = new ArrayList<>();
     private double amount;
     private OrderStatus status = OrderStatus.PENDING;
