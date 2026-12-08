@@ -1,6 +1,5 @@
 package uzb.aziz.entity.clientside;
 
-import uzb.aziz.entity.interfaces.OrderProcess;
 
 public class Client {
     private String name;

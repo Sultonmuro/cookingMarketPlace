@@ -20,7 +20,7 @@ public class JalapenoTopping extends VegetableTopping{
 
     public String getDescription(){
         String describe = this.wrapped.getDescription();
-        return describe + " +" + (this.pickled ? "pickled " : "") + "jalapeno x" + this.getPortions() + " (" + this.slices + " slices, spice +" + this.spiceBoost + ")";
+        return describe + " + " + (this.pickled ? "pickled " : "") + "jalapeno x" + this.getPortions() + " (" + this.slices + " slices, spice +" + this.spiceBoost + ")";
 
     }
 

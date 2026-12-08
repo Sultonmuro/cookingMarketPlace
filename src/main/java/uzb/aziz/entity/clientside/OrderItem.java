@@ -10,7 +10,7 @@ public class OrderItem implements HotDogMenuDisplay {
         this.item = item;
         this.quantity = quantity;
     }
-    public OrderItem(){}
+
 
     public HotDogMenuDisplay getItem() {
         return item;

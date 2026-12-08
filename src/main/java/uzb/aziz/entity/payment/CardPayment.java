@@ -21,9 +21,7 @@ public class CardPayment implements PaymentMethod {
         this.cardNumber = cardNumber;
     }
 
-    public int getPinCode() {
-        return pinCode;
-    }
+
 
     public void setPinCode(int pinCode) {
         this.pinCode = pinCode;
