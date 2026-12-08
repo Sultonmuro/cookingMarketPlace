@@ -1,7 +1,6 @@
 package uzb.aziz.entity.product_side;
 
 import uzb.aziz.entity.enums.ToppingCategory;
-import uzb.aziz.entity.interfaces.HotDogManufacturer;
 import uzb.aziz.entity.interfaces.HotDogMenuDisplay;
 
 public abstract class ToppingDecorator implements HotDogMenuDisplay {

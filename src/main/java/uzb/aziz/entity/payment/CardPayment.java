@@ -1,4 +1,4 @@
-package uzb.aziz.entity.payment;
+package uzb.aziz.entity.clientside.payment;
 
 public class CardPayment {
 
