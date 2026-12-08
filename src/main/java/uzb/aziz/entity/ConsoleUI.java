@@ -327,7 +327,10 @@ public class ConsoleUI {
     }
 
     private void cancelOrder() {
-        System.out.println("Cancelling the order will be available soon.");
+        if (this.readYesNo("Cancel the whole order? ")) {
+            this.client.getCurrentOrder().terminate();
+            System.out.println("Order cancelled.");
+        }
     }
 
     // ---- input helpers ----
