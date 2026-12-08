@@ -327,7 +327,7 @@ public class ConsoleUI {
     }
 
     private void cancelOrder() {
-        if (this.readYesNo("Cancel the whole order? ")) {
+        if (this.readYesNo("Cancel the whole order (y/n): ")) {
             this.client.getCurrentOrder().terminate();
             System.out.println("Order cancelled.");
         }
