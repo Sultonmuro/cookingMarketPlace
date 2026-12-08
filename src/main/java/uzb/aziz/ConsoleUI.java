@@ -327,9 +327,20 @@ public class ConsoleUI {
     }
 
     private void cancelOrder() {
-        if (this.readYesNo("Cancel the whole order (y/n): ")) {
-            this.client.getCurrentOrder().terminate();
-            System.out.println("Order cancelled.");
+//        if (this.readYesNo("Cancel the whole order (y/n): ")) {
+//            this.client.getCurrentOrder().terminate();
+//            System.out.println("Order cancelled.");
+//        }
+        Order order = ensureActiveOrder();
+        if (order.isEmpty()){
+            System.out.println("Order is empty!");
+            return;
+        }
+        if(this.readYesNo("Cancel the whole order? (y/n):")) {
+            order.terminate(); // just terminating the order
+            System.out.println("Your order has been cancelled.");
+        }else{
+            System.out.println("No problem, your order is still open");
         }
     }
 
