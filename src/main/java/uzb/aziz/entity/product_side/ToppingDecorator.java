@@ -4,7 +4,7 @@ import uzb.aziz.entity.enums.ToppingCategory;
 import uzb.aziz.entity.interfaces.HotDogManufacturer;
 import uzb.aziz.entity.interfaces.HotDogMenuDisplay;
 
-public abstract class ToppingDecorator implements HotDogManufacturer {
+public abstract class ToppingDecorator implements HotDogMenuDisplay {
     protected HotDogMenuDisplay wrapped;
     protected String name;
     protected ToppingCategory category;
