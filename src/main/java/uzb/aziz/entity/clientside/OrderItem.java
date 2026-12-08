@@ -2,24 +2,15 @@ package uzb.aziz.entity.clientside;
 
 import uzb.aziz.entity.interfaces.HotDogMenuDisplay;
 
-public class OrderItem {
-    private int quantity;
+public class OrderItem implements HotDogMenuDisplay {
     private HotDogMenuDisplay item;
+    private int quantity;
 
-    public OrderItem(int quantity, HotDogMenuDisplay item){
-        this.quantity = quantity;
+    public OrderItem(HotDogMenuDisplay item, int quantity) {
         this.item = item;
-    }
-
-    public OrderItem(){}
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
+    public OrderItem(){}
 
     public HotDogMenuDisplay getItem() {
         return item;
@@ -29,22 +20,35 @@ public class OrderItem {
         this.item = item;
     }
 
-    public double getSubtotal(){
-        return this.item.getPrice() * (double)this.quantity;
+    public int getQuantity() {
+        return quantity;
     }
 
-    public double getPrice() {
-
-        return this.item.getPrice();
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
     }
 
+
+
+
+    public double getSubTotal(){
+        return item.getPrice() * quantity;
+    }
+
+
+
+    @Override
     public String getDescription() {
-        int var10000 = this.quantity;
-        return var10000 + " x " + this.item.getDescription();
+        return item.getDescription();
     }
 
+    @Override
+    public double getPrice() {
+        return item.getPrice();
+    }
+
+    @Override
     public String toString() {
-        int var10000 = this.quantity;
-        return "OrderItem{quantity=" + var10000 + ", item=" + this.item.getDescription() + "}";
+        return "OrderItem{" + "item=" + item + ", quantity=" + quantity + '}';
     }
 }
