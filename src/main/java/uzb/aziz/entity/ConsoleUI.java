@@ -3,9 +3,12 @@ package uzb.aziz.entity;
 import uzb.aziz.entity.clientside.Client;
 import uzb.aziz.entity.clientside.Order;
 import uzb.aziz.entity.clientside.OrderItem;
+import uzb.aziz.entity.enums.OrderStatus;
 import uzb.aziz.entity.enums.ToppingCategory;
 import uzb.aziz.entity.enums.VegetableType;
 import uzb.aziz.entity.interfaces.HotDogMenuDisplay;
+import uzb.aziz.entity.payment.CardPayment;
+import uzb.aziz.entity.payment.CashPayment;
 import uzb.aziz.entity.product_side.CheeseTopping;
 import uzb.aziz.entity.product_side.HotDog;
 import uzb.aziz.entity.product_side.HotDogFactory;
@@ -26,6 +29,7 @@ public class ConsoleUI {
     private static final String[] HOT_DOG_LABELS = {"Classic hot dog", "Chicken hot dog", "Vegan hot dog"};
     private static final String[] SAUCES = {"ketchup", "mustard", "BBQ"};
     private static final int MAX_QUANTITY = 10;
+    private static final String EMPTY_ORDER_MESSAGE = "Your order is empty. Please add a hot dog first.";
 
     private final HotDogFactory factory;
     private final Client client;
@@ -203,24 +207,123 @@ public class ConsoleUI {
     }
 
     private void changeQuantity() {
-        Order order = this.client.getCurrentOrder();
+        Order order = ensureActiveOrder();
         if (order.isEmpty()) {
-            System.out.println("Your order is empty. Please add a hot dog first.\"");
-        } else {
-            this.viewOrder();
-            int index = this.readInt("Item number: ", 1, order.getItemList().size()) - 1;
-            int qty = this.readInt("New quantity: ", 1, 10);
-            ((OrderItem)order.getItemList().get(index)).setQuantity(qty);
-            System.out.println("Quantity updated.");
+            System.out.println(EMPTY_ORDER_MESSAGE);
+            return;
         }
+        viewOrder();
+        int index = readInt("Item number: ", 1, order.getItemList().size()) - 1;
+        int quantity = readInt("New quantity (1-" + MAX_QUANTITY + "): ", 1, MAX_QUANTITY);
+        order.getItemList().get(index).setQuantity(quantity);
+        System.out.printf(Locale.US, "Quantity updated. New order total: $%.2f%n", order.getTotal());
     }
 
     private void removeItem() {
-        System.out.println("Removing items will be available soon.");
+        Order order = ensureActiveOrder();
+        if (order.isEmpty()) {
+            System.out.println(EMPTY_ORDER_MESSAGE);
+            return;
+        }
+        viewOrder();
+        int index = readInt("Item number to remove: ", 1, order.getItemList().size()) - 1;
+        order.removeItem(index);
+        System.out.printf(Locale.US, "Item removed. New order total: $%.2f%n", order.getTotal());
     }
 
     private void checkOut() {
-        System.out.println("Checkout will be available soon.");
+        Order order = ensureActiveOrder();
+        if (order.isEmpty()) {
+            System.out.println(EMPTY_ORDER_MESSAGE);
+            return;
+        }
+        viewOrder();
+        System.out.println();
+        System.out.println("How would you like to pay?");
+        System.out.println("1. Cash");
+        System.out.println("2. Card");
+        if (readInt("Payment method: ", 1, 2) == 1) {
+            double cash = readPositiveDouble("Cash handed over (USD)");
+            order.setPaymentMethod(new CashPayment("USD", cash));
+        } else {
+            long number = readCardNumber("Card number (16 digits)");
+            int pin = readPin("PIN (4 digits)");
+            order.setPaymentMethod(new CardPayment(number, pin));
+        }
+
+        if (!order.checkOut()) {
+            order.setPaymentMethod(null);
+            System.out.println("Sorry, the payment failed: " + order.getPaymentMessage());
+            System.out.println("Your order is still open. You can try to check out again.");
+            return;
+        }
+
+        System.out.println();
+        System.out.println("Payment accepted! " + order.getPaymentMessage());
+        System.out.println(describeStatus(order.getStatus()));
+        while (order.getStatus() != OrderStatus.READY) {
+            order.update();
+            System.out.println(describeStatus(order.getStatus()));
+        }
+        client.closeOrder();
+        System.out.println("Enjoy your hot dog! You can start a new order from the main menu.");
+    }
+
+    /** Friendly text for each order status. */
+    private String describeStatus(OrderStatus status) {
+        return switch (status) {
+            case PENDING -> "Your order is waiting for payment.";
+            case ACCEPTED -> "Your order has been accepted.";
+            case PREPARING -> "Your order is being prepared...";
+            case READY -> "Your order is ready!";
+        };
+    }
+
+    /** Reads a non-empty, trimmed line; the prompt is shown with ": " after it. */
+    private String readLine(String prompt) {
+        String line;
+        do {
+            System.out.print(prompt + ": ");
+            line = scanner.nextLine().trim();
+        } while (line.isEmpty());
+        return line;
+    }
+
+    /** Reads an amount of money greater than 0 (rejects letters, NaN, Infinity and negatives). */
+    private double readPositiveDouble(String prompt) {
+        while (true) {
+            try {
+                double value = Double.parseDouble(readLine(prompt));
+                if (Double.isFinite(value) && value > 0) {
+                    return value;
+                }
+            } catch (NumberFormatException e) {
+                // fall through to the message below
+            }
+            System.out.println("Please enter an amount greater than 0, for example 20 or 20.50.");
+        }
+    }
+
+    /** Reads exactly 16 digits (spaces between groups are allowed). */
+    private long readCardNumber(String prompt) {
+        while (true) {
+            String digits = readLine(prompt).replace(" ", "");
+            if (digits.matches("[1-9]\\d{15}")) {
+                return Long.parseLong(digits);
+            }
+            System.out.println("Please enter the 16 digits of your card number.");
+        }
+    }
+
+    /** Reads exactly 4 digits. */
+    private int readPin(String prompt) {
+        while (true) {
+            String pin = readLine(prompt);
+            if (pin.matches("\\d{4}")) {
+                return Integer.parseInt(pin);
+            }
+            System.out.println("Please enter exactly 4 digits.");
+        }
     }
 
     private void cancelOrder() {
