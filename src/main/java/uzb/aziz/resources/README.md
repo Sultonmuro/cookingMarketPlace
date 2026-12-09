@@ -78,9 +78,9 @@ picks the strategy at checkout, and a new payment type can be added without touc
 ## 5. Git log usernames and student IDs
 
 | Git username | Student name | Student ID |
-|---|---|---|
+|---|---|------------|
 | `Javohir Eshonov` | Javohir Eshonov | `00021468` |
-| `Sultonmuro`, `Azizbek Sultonmurodov` | Azizbek Sultonmurodov | `000XXXXX` |
+| `Sultonmuro`, `Azizbek Sultonmurodov` | Azizbek Sultonmurodov | `00023983`  |
 | `mmuussoo` | _name_ | `000XXXXX` |
 | `Sponge005` | Shohrux Isroilov | `00024762` |
 
