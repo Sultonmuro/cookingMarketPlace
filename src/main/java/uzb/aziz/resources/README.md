@@ -75,6 +75,8 @@ picks the strategy at checkout, and a new payment type can be added without touc
   hot dogs; `acceptsTopping(...)` is overridden per hot dog; `pay(...)` is overridden per
   payment method.
 
+GitHub repository: https://github.com/Sultonmuro/cookingMarketPlace
+
 ## 5. Git log usernames and student IDs
 
 | Git username | Student name | Student ID |
