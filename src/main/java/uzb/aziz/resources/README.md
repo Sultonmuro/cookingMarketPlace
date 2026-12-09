@@ -81,7 +81,7 @@ picks the strategy at checkout, and a new payment type can be added without touc
 |---|---|------------|
 | `Javohir Eshonov` | Javohir Eshonov | `00021468` |
 | `Sultonmuro`, `Azizbek Sultonmurodov` | Azizbek Sultonmurodov | `00023983`  |
-| `mmuussoo` | _name_ | `000XXXXX` |
+| `mmuussoo` | Adhambek Sharipov | `00019543` |
 | `Sponge005` | Shohrux Isroilov | `00024762` |
 
 Git log screenshots are in this `resources` package (`git_log_XXXXX_1.png`, ...).
